@@ -1,13 +1,683 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+:root{
+  --bg: #dbcbb185; /* new base theme color requested */
+  --header-top: 18px;
+  --header-height: 64px;
+  --surface: rgba(255,255,255,0.78);
+  --glass-border: rgba(255,255,255,0.6);
+  --text: #0f1724;
+  --muted: #6b7280;
+  --icon: var(--muted);
+  --accent: #f0f0f0; /* warm accent that blends with #DBCBB1 */
+  --accent-2: #7C5A3A; /* darker accent for gradient */
+  --accent-gradient: linear-gradient(15deg,var(--accent),var(--accent-2));
+  --card-radius: 14px;
+  --glass-shadow: 0 10px 36px rgba(16,24,40,0.08);
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap');
+
+*{box-sizing:border-box}
+html,body,#root{height:100%}
+body{
+  margin:0;
+  background: var(--bg);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  font-size:18px; /* make UI larger on desktop by default */
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  color:var(--text);
+  overflow-x:hidden;
 }
+
+code{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', 'Courier New', monospace}
+
+/* Animated orbs floating behind content */
+body::before, body::after{
+  content:'';
+  position:fixed;
+  z-index:0;
+  pointer-events:none;
+  filter: blur(60px) saturate(120%);
+}
+body::before{
+  width:520px;height:520px;right:-120px;top:-100px;
+  background:radial-gradient(circle at 30% 30%, rgba(124,58,237,0.12), rgba(124,58,237,0.04) 40%, transparent 60%);
+  animation:orb 16s linear infinite;
+}
+body::after{
+  width:420px;height:420px;left:-100px;bottom:-80px;
+  background:radial-gradient(circle at 70% 70%, rgba(124,58,237,0.08), rgba(124,58,237,0.02) 40%, transparent 60%);
+  animation:orb 24s linear infinite reverse;
+}
+
+@keyframes orb{0%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-30px) rotate(45deg)}100%{transform:translateY(0) rotate(0deg)}}
+
+/* Dark mode variable overrides when `.dark` is present on <html> or :root */
+.dark{
+  --bg: #071024;
+  --surface: rgba(10,14,20,0.72);
+  --glass-border: rgba(255,255,255,0.04);
+  --text: #e6eef6;
+  --muted: #9aa6b2;
+  --icon: #cbd5e1;
+  --accent: #9b7a56;
+  --accent-2: #6e553f;
+  --accent-gradient: linear-gradient(135deg,var(--accent),var(--accent-2));
+}
+
+/* Ensure most svg icons inherit the icon color variable for visibility */
+svg{color:white}
+
+/* Utility classes */
+.glass-card{
+  background:var(--surface);
+  border:1px solid var(--glass-border);
+  border-radius:var(--card-radius);
+  box-shadow:var(--glass-shadow);
+  backdrop-filter: blur(8px) saturate(120%);
+}
+
+.card{padding:18px}
+.card.hover-3d{transition:transform .35s cubic-bezier(.2,.9,.3,1),box-shadow .35s;transform-style:preserve-3d}
+.card.hover-3d:hover{transform:translateY(-8px) rotateX(3deg);box-shadow:0 20px 40px rgba(16,24,40,0.12)}
+
+/* Chart wrapper */
+.card-chart{height:180px;width:100%;padding:8px 6px}
+
+/* Responsive tweaks */
+@media (max-width:900px){
+  .stats-grid{grid-template-columns:1fr}
+  .main-row{grid-template-columns:1fr}
+  .cms-main{padding:16px}
+}
+
+.btn{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+.btn-primary{background:var(--accent-gradient);color:white;box-shadow:0 8px 24px rgba(14,165,164,0.12)}
+.btn-ghost{background:transparent;border:1px solid rgba(15,23,36,0.06)}
+
+.muted{color:var(--muted)}
+
+/* simple CSS circle chart - usage: .circle-chart[data-p="70"] */
+.circle-chart{--p:70;--c:var(--accent);width:88px;height:88px;border-radius:50%;display:inline-grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p) * 1%), rgba(0,0,0,0.08) 0);box-shadow:inset 0 -6px 18px rgba(0,0,0,0.06);font-weight:800;color:var(--text)}
+.circle-chart span{font-size:14px}
+
+/* small helpers */
+.flex{display:flex}
+.gap-12{gap:12px}
+.align-center{align-items:center}
+.justify-between{justify-content:space-between}
+
+/* Layout: header is fixed; keep content below it */
+.cms-container{position:relative;min-height:100vh}
+.cms-body{display:flex;position:relative;padding-top:calc(var(--header-top) + var(--header-height) + 10px);/* leave space for header */}
+.cms-main{flex:1;padding:20px 28px 60px;transition:margin .28s ease;max-width:1200px;margin:0 auto;width:100%}
+.cms-main.with-sidebar{margin-right:380px}
+
+/* Sidebar area reserved when closed (small screens) */
+@media (max-width:900px){
+  :root{ --header-top: 12px; --header-height: 56px; }
+  .cms-body{padding-top:calc(var(--header-top) + var(--header-height) + 8px)}
+  .cms-main.with-sidebar{margin-right:0}
+}
+
+/* small/mobile tweaks */
+@media (max-width:600px){
+  :root{ --header-top: 8px; --header-height: 56px; }
+  .logo-text{display:none}
+  .logo-icon{width:40px;height:40px}
+  .cms-main{padding:14px}
+  .card{padding:12px}
+}
+
+/* Responsive helpers: harmonize common components across pages */
+:root{
+  --bp-xl: 1200px;
+  --bp-lg: 1000px;
+  --bp-md: 900px;
+  --bp-sm: 700px;
+  --bp-xs: 480px;
+}
+
+/* Make media elements fluid */
+img,iframe,video{max-width:100%;height:auto;display:block}
+
+/* Modal responsiveness */
+.modal-overlay{padding:18px}
+.modal-card{max-width:760px;width:100%;box-sizing:border-box}
+
+/* Grid collapse rules for common layouts */
+@media (max-width: var(--bp-lg)){
+  .top-row{grid-template-columns:1fr 1fr}
+  .qa-grid{grid-template-columns:1fr 1fr}
+}
+
+@media (max-width: var(--bp-md)){
+  .top-row, .stats-grid, .traffic-grid, .qa-grid {grid-template-columns:1fr}
+  .videos-grid, .media-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+  .cms-main{padding:18px}
+}
+
+@media (max-width: var(--bp-sm)){
+  .video-thumbnail, .media-item{height:auto;aspect-ratio:auto}
+  .video-thumbnail img, .media-icon img{height:140px;object-fit:cover}
+  .videos-header, .media-header{flex-direction:column;align-items:flex-start;gap:12px}
+  .search-box, .filter-box{width:100%}
+  .videos-filters{flex-direction:column}
+}
+
+@media (max-width: var(--bp-xs)){
+  .cms-main{padding:12px}
+  .card{padding:12px}
+  .add-video-btn, .media-upload-btn, .btn{width:100%;justify-content:center}
+  .sidebar-item{font-size:14px}
+}
+
+/* Make small interactive charts adapt height */
+.card-chart{height:160px}
+
+/* Ensure form inputs wrap nicely */
+label input, label textarea, label select{max-width:100%}
+
+/* touch targets */
+.action-btn, .media-action-btn{min-width:40px;min-height:40px;padding:8px}
+
+/* Additional mobile fixes for all pages */
+@media (max-width: 480px) {
+    body {
+        font-size: 16px;
+    }
+    
+    h1, h2 {
+        font-size: 24px !important;
+    }
+    
+    h3 {
+        font-size: 18px !important;
+    }
+    
+    .page-title {
+        font-size: 28px !important;
+        margin-bottom: 16px !important;
+    }
+    
+    .card {
+        padding: 14px !important;
+        border-radius: 12px !important;
+    }
+    
+    .btn, button {
+        padding: 10px 14px !important;
+        font-size: 14px !important;
+    }
+    
+    /* Ensure all grids collapse on mobile */
+    .stats-grid,
+    .traffic-grid,
+    .top-row,
+    .qa-grid,
+    .articles-grid,
+    .videos-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    
+    /* Make all headers stack vertically */
+    .articles-header,
+    .videos-header,
+    .media-header,
+    .page-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+    
+    /* Full width buttons on mobile */
+    .add-article-btn,
+    .add-video-btn,
+    .media-upload-btn {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+}
+
+/* ============================================
+   DARK MODE STYLES
+   These only apply when .dark class is on html/body
+   ============================================ */
+.dark {
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+}
+
+.dark body {
+    background: transparent;
+}
+
+/* Page titles and headers */
+.dark .page-title,
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4 {
+    color: var(--text);
+}
+
+/* Dark mode orbs */
+.dark body::before {
+    background: radial-gradient(circle at 30% 30%, rgba(219, 203, 177, 0.08), rgba(219, 203, 177, 0.03) 40%, transparent 60%);
+}
+
+.dark body::after {
+    background: radial-gradient(circle at 70% 70%, rgba(139, 115, 85, 0.06), rgba(139, 115, 85, 0.02) 40%, transparent 60%);
+}
+
+/* Cards and surfaces */
+.dark .card,
+.dark .stat-card,
+.dark .qa-card,
+.dark .video-card,
+.dark .article-card,
+.dark .modal-card,
+.dark .search-box,
+.dark .filter-box,
+.dark .articles-table,
+.dark .videos-table {
+    background: var(--bg-card);
+    border-color: var(--border);
+}
+
+/* Inputs and textareas */
+.dark input,
+.dark textarea,
+.dark select {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.6;
+}
+
+.dark input:focus,
+.dark textarea:focus,
+.dark select:focus {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--primary);
+}
+
+/* Tables */
+.dark thead {
+    background: rgba(219, 203, 177, 0.08);
+}
+
+.dark tbody td {
+    border-top-color: var(--border);
+}
+
+.dark .articles-table tr:hover,
+.dark .videos-table tr:hover {
+    background: rgba(219, 203, 177, 0.05);
+}
+
+/* Buttons - maintain existing gradients but adjust for dark */
+.dark .btn-save,
+.dark .add-btn,
+.dark .add-article-btn,
+.dark .add-video-btn,
+.dark .media-upload-btn {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+    box-shadow: 0 4px 12px rgba(184, 149, 106, 0.3);
+}
+
+/* Action buttons */
+.dark .action-btn.view {
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+}
+
+.dark .action-btn.view svg {
+    color: #93c5fd;
+    stroke: currentColor;
+}
+
+.dark .action-btn.edit {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+}
+
+.dark .action-btn.edit svg {
+    color: #fbbf24;
+    stroke: currentColor;
+}
+
+.dark .action-btn.delete {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+}
+
+.dark .action-btn.delete svg {
+    color: #fca5a5;
+    stroke: currentColor;
+}
+
+.dark .action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Stats and metrics */
+.dark .stat-card h3,
+.dark .stat-card span,
+.dark .stat-card-content,
+.dark .stat-info h3,
+.dark .stat-info span {
+    color: var(--text);
+}
+
+.dark .stat-icon {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    box-shadow: 0 8px 24px rgba(201, 179, 157, 0.3);
+}
+
+/* Modal overlay */
+.dark .modal-overlay {
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+}
+
+/* Sidebar in dark mode */
+.dark .cms-sidebar {
+    background: linear-gradient(180deg, rgba(26, 24, 22, 0.98), rgba(26, 24, 22, 0.95));
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border);
+}
+
+.dark .sidebar-item {
+    color: var(--text);
+}
+
+.dark .sidebar-item svg {
+    color: var(--primary);
+}
+
+.dark .sidebar-item:hover {
+    background: linear-gradient(90deg, rgba(219, 203, 177, 0.1), rgba(184, 149, 106, 0.08));
+}
+
+.dark .sidebar-item.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #1a1410;
+    box-shadow: 0 10px 30px rgba(201, 179, 157, 0.3);
+}
+
+.dark .sidebar-item.active svg {
+    color: #1a1410;
+}
+
+.dark .sidebar-item .icon {
+    background: rgba(219, 203, 177, 0.08);
+}
+
+/* Header in dark mode */
+.dark .cms-header {
+    background: linear-gradient(90deg, rgba(26, 24, 22, 0.95) 0%, rgba(26, 24, 22, 0.85) 100%);
+    border-color: var(--border);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.dark .logo-text h1,
+.dark .logo-text p {
+    color: var(--text);
+}
+
+.dark .menu-btn svg,
+.dark .notif-btn svg {
+    color: var(--primary);
+}
+
+.dark .menu-btn:hover,
+.dark .notif-btn:hover {
+    background: rgba(219, 203, 177, 0.15);
+}
+
+.dark .header-search {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--border);
+}
+
+.dark .header-search svg {
+    color: var(--text-secondary);
+}
+
+.dark .header-search input {
+    color: var(--text);
+}
+
+.dark .user-avatar {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #1a1410;
+}
+
+.dark .username {
+    color: var(--text);
+}
+
+/* Quick action cards */
+.dark .qa-card {
+    background: linear-gradient(180deg, rgba(26, 24, 22, 0.95), rgba(26, 24, 22, 0.85));
+    border-color: var(--border);
+}
+
+.dark .qa-label {
+    color: var(--text);
+}
+
+.dark .qa-blue .qa-icon {
+    background: rgba(59, 131, 246, 0.2);
+    color: #60a5fa;
+}
+
+.dark .qa-green .qa-icon {
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
+
+.dark .qa-yellow .qa-icon {
+    background: rgba(245, 159, 11, 0.2);
+    color: #fbbf24;
+}
+
+.dark .qa-purple .qa-icon {
+    background: rgba(169, 85, 247, 0.2);
+    color: #a78bfa;
+}
+
+/* Media items */
+.dark .media-item {
+    background: var(--bg-card);
+    border-color: var(--border);
+}
+
+.dark .media-item:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+}
+
+/* Video thumbnails and overlays */
+.dark .video-thumbnail .play-overlay {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.6));
+}
+
+/* Pagination */
+.dark .page-btn {
+    background: var(--bg-card);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.dark .page-number {
+    background: rgba(219, 203, 177, 0.1);
+    color: var(--text);
+}
+
+/* Filters active state */
+.dark .media-filter.active {
+    background: var(--primary);
+    color: #1a1410;
+}
+
+/* User role and status badges - enhanced for dark mode */
+.dark .user-role {
+    background: linear-gradient(135deg, rgba(96, 165, 250, 0.3), rgba(59, 130, 246, 0.2));
+    color: #93c5fd;
+    border-color: rgba(96, 165, 250, 0.4);
+    box-shadow: 0 0 20px rgba(96, 165, 250, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+    font-weight: 700;
+}
+
+.dark .user-status.active {
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.3), rgba(16, 185, 129, 0.2));
+    color: #6ee7b7;
+    border-color: rgba(52, 211, 153, 0.4);
+    box-shadow: 0 0 20px rgba(52, 211, 153, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+    font-weight: 700;
+}
+
+.dark .user-status.active::before {
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
+}
+
+.dark .user-status.inactive {
+    background: linear-gradient(135deg, rgba(156, 163, 175, 0.2), rgba(107, 114, 128, 0.15));
+    color: #d1d5db;
+    border-color: rgba(156, 163, 175, 0.3);
+    box-shadow: 0 0 10px rgba(107, 114, 128, 0.15);
+}
+
+.dark .user-status.inactive::before {
+    background: #9ca3af;
+}
+
+/* See more links */
+.dark .see-more-link {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #1a1410;
+}
+
+.dark .see-more-link:hover {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+}
+
+/* Users table enhancements */
+.dark .users-table,
+.dark .users-table-wrapper {
+    background: var(--bg-card);
+    border-color: var(--border);
+}
+
+.dark .user-name-cell span,
+.dark .user-name-cell {
+    color: var(--text);
+}
+
+.dark .user-avatar {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #1a1410;
+    box-shadow: 0 4px 12px rgba(201, 179, 157, 0.3);
+}
+
+.dark .user-actions .action-btn {
+    border-color: var(--border);
+}
+
+/* Traffic cards and analytics */
+.dark .traffic-box {
+    background: var(--bg-card);
+    border-color: var(--border);
+}
+
+.dark .tb-value,
+.dark .tb-label,
+.dark .tb-change,
+.dark .tb-more {
+    color: var(--text);
+}
+
+.dark .analytics-card {
+    background: var(--bg-card);
+}
+
+.dark .analytics-number,
+.dark .analytics-desc {
+    color: var(--text);
+}
+
+.dark .analytics-header h3 {
+    color: var(--text);
+}
+
+/* Last items and videos */
+.dark .last-item,
+.dark .top-video-item {
+    background: linear-gradient(135deg, rgba(26, 24, 22, 0.9), rgba(219, 203, 177, 0.08));
+    border-color: var(--border);
+}
+
+.dark .last-item:hover,
+.dark .top-video-item:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+}
+
+.dark .last-title,
+.dark .tv-title {
+    color: var(--text);
+}
+
+.dark .last-title svg {
+    color: var(--primary);
+}
+
+.dark .last-date,
+.dark .tv-views {
+    color: var(--text-secondary);
+}
+
+.dark .last-date svg {
+    color: var(--text-secondary);
+}
+
+/* Card headers */
+.dark .card-header h3 {
+    color: var(--text);
+}
+
+.dark .card-header svg {
+    color: var(--primary);
+}
+
+/* Article and video details */
+.dark .video-category,
+.dark .article-category {
+    color: #34d399;
+}
+
+.dark .video-date,
+.dark .article-date {
+    color: var(--text-secondary);
+}
+
+.dark .video-views,
+.dark .article-views {
+    color: var(--text);
+}
+
+.dark .video-info h4,
+.dark .article-info h4 {
+    color: var(--text);
+}
+
+

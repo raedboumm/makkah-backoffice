@@ -1,0 +1,234 @@
+.media-page {
+    width: 100%;
+    padding: 28px;
+    box-sizing: border-box;
+    max-width: 1100px;
+    margin: 0 auto
+}
+
+.media-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px
+}
+
+.media-header h2 {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text)
+}
+
+.media-upload-btn {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--accent-gradient);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: 800
+}
+
+.media-filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.media-filter {
+    border: none;
+    background: white;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid #e5e7eb;
+}
+
+.media-filter.active {
+    background: #a78765;
+    color: white;
+    border-color:black;
+}
+
+.media-grid {
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 0.2fr));
+    gap: 14px;
+    backdrop-filter: blur(6px)
+}
+
+
+.media-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center
+}
+
+.media-add-form {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0 18px
+}
+
+.media-add-form input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(2, 6, 23, 0.06);
+    outline: none
+}
+
+.media-add-form select {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(2, 6, 23, 0.06)
+}
+
+.media-item {
+    position: relative;
+    aspect-ratio: 1/1;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(14, 165, 164, 0.02), rgba(124, 58, 237, 0.02));
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .28s, box-shadow .28s
+}
+
+.media-item:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 36px rgba(2, 6, 23, 0.06)
+}
+
+
+.media-icon {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #047857;
+    position: relative;
+}
+
+.media-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block
+}
+
+.video-play {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+    padding: 6px;
+    border-radius: 8px;
+    color: white
+}
+
+.doc-placeholder {
+    display: none
+}
+
+.media-id {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    background: rgba(0, 0, 0, 0.48);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 12px
+}
+
+.media-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block
+}
+
+
+.media-hover {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(2, 6, 23, 0.6), rgba(2, 6, 23, 0.3));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transition: opacity .22s ease
+}
+
+.media-item:hover .media-hover {
+    opacity: 1
+}
+
+.media-action-btn {
+    background: rgb(0, 0, 0);
+    border: none;
+    border-radius: 999px;
+    padding: 6px;
+    cursor: pointer
+}
+
+@media (max-width:700px) {
+    .media-grid {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+    }
+
+    .media-page {
+        padding: 14px;
+    }
+    
+    .media-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+    }
+    
+    .media-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+    }
+    
+    .media-upload-btn {
+        width: 100%;
+        justify-content: center;
+        margin-left: 0 !important;
+    }
+    
+    .media-filters {
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+    }
+    
+    .media-filter {
+        flex: 1 1 auto;
+        min-width: 70px;
+    }
+    
+    .media-add-form {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .media-add-form input,
+    .media-add-form select,
+    .media-add-form button {
+        width: 100%;
+    }
+}
